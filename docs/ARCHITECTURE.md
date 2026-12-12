@@ -351,3 +351,76 @@ No automated review badge should imply that a token is safe, audited or guarante
 - Graduation success and injected failure scenarios.
 - Post-graduation curve closure and correct pool recording.
 - UI state and displayed balances match canonical on-chain state.
+
+
+## 13. Wallet architecture — native wallet and external wallet support
+
+**Selected direction:** CODEX will support both a built-in wallet experience and compatible external wallets. Both must interact with the same chain rules and transaction interfaces.
+
+### 13.1 Built-in wallet
+
+The built-in wallet should provide:
+- Wallet creation and import.
+- Secure recovery-phrase display and backup confirmation.
+- Account addresses and QR-based receive flow.
+- CODEX and supported token balances.
+- Send flow with recipient, amount, network fee and final confirmation.
+- Transaction history with pending, successful and failed states.
+- Launchpad connection for token creation, buying and selling.
+- Network status and chain identity display.
+
+The first implementation should be a self-custody wallet. The project must not receive, store or transmit users' recovery phrases or private keys to its servers. Key generation, signing and encryption should happen locally in the user's device/browser using reviewed libraries and established standards. Avoid inventing cryptography.
+
+### 13.2 External wallet compatibility
+
+The chain should expose documented, standard interfaces for external wallets. If the selected chain stack supports EVM compatibility, support common EVM wallet connection standards such as injected providers and WalletConnect where compatible and maintained. MetaMask is an example, not a mandatory exclusive wallet.
+
+The launchpad must verify the connected chain ID, account address and transaction target before requesting signatures. It must never silently switch networks or ask users to paste seed phrases/private keys.
+
+### 13.3 Shared transaction experience
+
+Both wallet paths should support the same user-facing operations:
+- Connect or select account.
+- Read balances and token metadata.
+- Estimate network fees.
+- Review recipient, amount, contract/action and expected effects.
+- Sign locally in the wallet.
+- Submit the signed transaction.
+- Track confirmation and finality using canonical chain data.
+
+A wallet connection does not itself authorize a transaction. Each value-moving action requires an explicit transaction review and signature.
+
+### 13.4 Security and recovery requirements
+
+- Never store plaintext private keys or recovery phrases in application databases, analytics, logs or support tools.
+- Use established key derivation, encryption and signing libraries; independently review dependencies and implementation.
+- Warn users that losing their recovery phrase may permanently lose access and that anyone who obtains it can control the wallet.
+- Provide a clear phishing warning and show the verified CODEX network identity.
+- Do not offer a hidden administrator reset or recovery backdoor for self-custody accounts.
+- Use hardware-backed protections where supported, without making them mandatory for initial access.
+- Test malicious websites, fake tokens, wrong-chain connections, address substitution, replay protection and transaction simulation/decoding.
+
+### 13.5 Mobile-first design
+
+The wallet and launchpad must work in modern mobile browsers. A progressive web app may be evaluated, but installability must not be confused with secure key custody. Smartphone users should not need Termux or node software to create a wallet, hold tokens or use the launchpad.
+
+### 13.6 Open decisions before implementation
+
+- Final chain account/address format and signing algorithms.
+- EVM compatibility and supported wallet standards after stack validation.
+- Whether to ship a browser extension, mobile app or responsive web wallet first.
+- Recovery phrase standard and supported import formats.
+- Hardware-wallet support.
+- Transaction simulation and token-risk warnings.
+- WalletConnect and external-wallet integration versions.
+
+### 13.7 Acceptance tests
+
+- Wallet creation/import and recovery on supported browsers.
+- Key material never leaves the client during self-custody operations.
+- Send/receive, fee estimation and transaction status.
+- Wrong-chain and unsupported-network rejection.
+- External-wallet connection and explicit signature flows.
+- Token creation and bonding-curve buy/sell through both wallet paths.
+- Phishing, malicious metadata, address substitution and replay-protection tests.
+- Accessibility and responsive behaviour on common mobile screen sizes.

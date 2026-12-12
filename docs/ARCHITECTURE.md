@@ -721,3 +721,18 @@ Do not hard-code or advertise final values until research, scenario modelling an
 - Boundary, rounding and overflow tests cover monetary calculations.
 - Economic simulations test low, medium and high network activity, validator participation, fee revenue and adverse market conditions.
 - Independent review is required before mainnet monetary parameters are finalized.
+
+
+## 18. Founder and core-team allocation — design decision
+
+**Decision approved:** The initial 1,000,000,000 CODEX supply may include a disclosed allocation for the founder and core contributors. This allocation must be subject to a transparent, on-chain vesting schedule and must not be immediately transferable in full.
+
+The allocation size, eligible recipients, vesting start, cliff, duration, release frequency and treatment of contributors who leave the project remain open. They must be modelled and publicly disclosed before genesis parameters are finalized.
+
+Requirements:
+- The allocation and vesting contract or protocol mechanism must be publicly inspectable.
+- Vesting releases must be deterministic and independently verifiable.
+- No private administrator override may accelerate releases.
+- Unvested balances must not be presented as circulating supply.
+- The initial allocation categories must sum exactly to 1,000,000,000 CODEX.
+- The team allocation must be evaluated alongside validator security, community, ecosystem, treasury and liquidity needs; no percentage is approved yet.

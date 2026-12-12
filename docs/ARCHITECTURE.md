@@ -859,3 +859,52 @@ The following are not complete merely because this architecture document exists:
 - Threat model, audits, deployment, monitoring, recovery and mainnet readiness.
 
 These items must be resolved through explicit specification, simulations and tests. The architecture is a blueprint; it is not a deployed blockchain, audited protocol or functioning launchpad. No database needs to be provisioned at this architecture stage. The project should be notified when backend implementation reaches the point where persistent off-chain data is actually required, and the chosen database must remain exportable and migration-friendly.
+
+
+## 29. Phase 1 technology evaluation — December 2026
+
+This evaluation records the current preferred direction, not a claim that the software has been installed, compiled or tested.
+
+### Preferred base architecture for a first local prototype
+
+- **Blockchain application framework:** Cosmos SDK. It provides modular application logic for native balances, staking, governance and custom CODEX modules.
+- **Consensus:** CometBFT, using only a Cosmos-published supported release family whose exact component versions are verified together.
+- **Smart-contract compatibility:** Evaluate Cosmos EVM as a separate integration gate. It offers Ethereum JSON-RPC, Solidity and familiar EVM wallet compatibility, but its repository currently notes ongoing changes while code is audited and tested. Do not pin it into the prototype until the supported SDK/CometBFT/EVM combination is verified and a minimal build succeeds.
+- **Launchpad implementation:** Keep the bonding-curve and graduation logic in a versioned, independently tested module or contract boundary. Choose native modules versus EVM contracts only after the EVM integration gate and security comparison.
+- **Developer language/tooling:** Go for Cosmos SDK chain application work; Solidity/Foundry only if the EVM route passes compatibility and security validation.
+- **Applications and APIs:** Defer frontend and mobile/desktop apps. Build stable backend APIs and an indexer after the local chain milestone.
+- **Database:** Do not provision one for the initial chain prototype. Chain state is maintained by the blockchain node; PostgreSQL is only for later off-chain API/indexing needs.
+
+### Why this direction is preferred
+
+The CODEX requirements include native staking, transparent issuance, validator rewards, governance and custom protocol logic. Cosmos SDK plus CometBFT is a direct fit for an independently operated application-specific chain. Cosmos EVM could later provide EVM compatibility, but it is not a prerequisite for proving the first local chain.
+
+Polkadot SDK remains a credible alternative, especially for teams comfortable with Rust and its runtime/pallet model. It would introduce a different development stack and does not by itself give CODEX the same direct EVM integration path. The project should not combine both frameworks in one chain.
+
+### Version and security gate
+
+Before pinning dependencies:
+1. Read the canonical Cosmos supported release-family page.
+2. Select a complete supported family, not individually guessed versions.
+3. Confirm Cosmos EVM is in that family and review its current audit status, known issues and migration notes.
+4. Confirm Go toolchain, operating-system and hardware requirements.
+5. Build the smallest official example from a clean environment.
+6. Record exact versions, checksums/commit references and reproducible build instructions.
+7. Re-run CI and security checks before upgrading any component.
+
+### First prototype acceptance criteria
+
+The first CODEX local prototype must:
+- Build from a clean checkout using documented commands.
+- Initialize a local chain with a unique CODEX chain ID and native denomination.
+- Start a single-node development network and produce blocks.
+- Create test accounts and execute a native transfer.
+- Query balances and block data through documented node interfaces.
+- Stop and restart without losing committed state.
+- Run automated tests in CI.
+
+This single-node milestone proves basic chain execution only. It does not prove decentralization, validator security, production readiness, or the final CODEX monetary rules. A multi-validator local network follows after the basic prototype works.
+
+### Development environment constraint
+
+Compiling a blockchain node is resource-intensive and should be done on a suitable computer or hosted development environment, not forced onto a smartphone. A phone can be used to manage GitHub, read logs and monitor progress. Do not require Termux. Before choosing the build route, confirm whether a computer or an accessible hosted development environment is available.

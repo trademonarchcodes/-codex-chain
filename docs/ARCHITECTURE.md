@@ -123,3 +123,69 @@ The first technical milestone is complete only when a reproducible local develop
 - Run automated tests in CI.
 
 No claim of public decentralization, production readiness or mainnet operation should be made at this stage.
+
+
+## 10. Launchpad design — hybrid bonding-curve graduation
+
+**Selected direction:** Hybrid graduation. This is a design decision; the parameters below remain open until economic modelling and security review.
+
+### 10.1 Launch lifecycle
+
+1. **Create:** A creator deploys or registers a token using a versioned launch configuration. The configuration records token supply, curve parameters, fees, graduation condition, liquidity destination and any applicable restrictions.
+2. **Curve trading:** Buyers pay the native CODEX asset. The curve calculates each trade using a deterministic on-chain formula. The contract accounts for reserve assets and outstanding curve tokens. Sells are subject to the reserve and exact redemption formula.
+3. **Threshold reached:** A deterministic on-chain condition is met, such as a specified reserve target and/or sold-token threshold. The contract changes the launch to a graduation-pending state and prevents trades that could invalidate the transition.
+4. **Preflight checks:** The transition checks the configured token and reserve balances, supply accounting, fee accounting, target pool, minimum liquidity, pool parameters, and that the launch has not already graduated or been cancelled.
+5. **Execute transition:** If all checks pass, the contract performs the liquidity transition atomically where the selected exchange integration permits it. The resulting pool address, amounts and transaction are recorded on-chain.
+6. **Graduated:** The launch page identifies the pool and directs trading to the open market. The bonding curve is permanently closed to ordinary trading.
+7. **Failed preflight:** No partial graduation should be treated as successful. The launch enters a clearly defined retryable or paused state, with an on-chain reason code and documented recovery path. User funds must not be silently redirected or trapped.
+
+### 10.2 What “hybrid” means
+
+Graduation is automatic when objective protocol conditions are satisfied, but it is not a blind transfer. Smart-contract checks enforce the published rules. Human intervention must not be required for routine approval, and administrators must not be able to secretly change a live launch's terms or seize its reserve.
+
+Any emergency pause authority, if included, must be narrowly scoped, publicly disclosed, time-limited where feasible, and governed by a documented process. A pause must not provide a hidden withdrawal path.
+
+### 10.3 Reserve and liquidity accounting
+
+- Maintain separate accounting for curve reserves, collected fees, and any treasury allocation.
+- Never count fees allocated elsewhere as seller redemption reserves.
+- Specify the exact buy and sell formulas, rounding direction, slippage bounds and minimum/maximum trade sizes.
+- Ensure a sell cannot withdraw more than the available redeemable reserve.
+- Define whether the curve is fully collateralized for its stated redemption formula; do not imply a guaranteed fixed-value redemption unless the reserve mechanics actually support it.
+- Define the exact amount and asset pair used to seed the post-graduation pool.
+- Define liquidity ownership, lock duration or permanent-lock mechanism, withdrawal authority and disclosures before a creator can launch.
+- Prevent double use of the same reserve assets in both redemption accounting and liquidity seeding.
+
+### 10.4 Market and user protections
+
+- Every trade must support user-specified minimum output / maximum input and a deadline or equivalent stale-transaction protection.
+- Show estimated price impact, fees, slippage, reserve status and graduation progress before confirmation.
+- Clearly distinguish the curve's marginal quoted price from the average execution price for a trade.
+- Display that token prices can fall and that curve redemption is limited by contract rules and available reserves.
+- Publish creator allocations, vesting, supply distribution and any privileged token controls.
+- Avoid claims that graduation guarantees price appreciation, profit or permanent liquidity.
+
+### 10.5 Open parameters requiring modelling
+
+No numerical values are locked yet for:
+- Curve function and starting price.
+- Initial virtual reserves, if any, and their non-withdrawable accounting treatment.
+- Actual reserve target and/or sold-token threshold.
+- Token supply allocated to the curve versus creator, community and other allocations.
+- Trading fees and fee recipients.
+- Graduation liquidity ratio and asset pair.
+- Liquidity lock or ownership policy.
+- Failed-transition retry, cancellation and refund rules.
+- Anti-bot and fair-launch controls.
+
+These parameters must be simulated against small and large buys, sells, volatile trading, low liquidity, rounding boundaries, failed pool creation and adversarial transaction ordering before deployment.
+
+### 10.6 Required testing and review
+
+- Property and invariant tests for supply conservation and reserve solvency.
+- Buy/sell round-trip and rounding tests.
+- Boundary tests immediately below, at and above the graduation threshold.
+- Tests for repeated graduation calls, reentrancy, slippage, front-running / transaction ordering and malicious token behaviour.
+- Failure injection for pool creation and liquidity transfer.
+- Independent security review before any real-value launch.
+

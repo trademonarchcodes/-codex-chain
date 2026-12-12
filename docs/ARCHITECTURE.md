@@ -57,7 +57,7 @@ This is a proposal, not an implementation commitment. Before choosing versions, 
 - Liquidity and migration rules.
 - Administrative safeguards and emergency procedures.
 
-The launch mechanism (for example, bonding curve versus direct liquidity launch) is an open design decision and must be modelled and tested before implementation.
+The selected launch mechanism is a bonding curve with hybrid graduation. Its mathematical formula, thresholds, reserve rules and liquidity transition parameters must be modelled and tested before implementation.
 
 ### User applications
 - Launchpad website.
@@ -109,7 +109,7 @@ The project will seek volunteer-operated or donated infrastructure for testnet. 
 - Validator admission, minimum stake (if any), active-set policy and voting-power limits.
 - Fee model, validator reward formula and treasury allocation.
 - Governance and upgrade authority.
-- Launchpad mechanism, token standards and liquidity design.
+- Final token creation supply limits, token standards and liquidity design.
 - RPC, indexer and explorer deployment model.
 - Security review and mainnet launch criteria.
 
@@ -189,3 +189,62 @@ These parameters must be simulated against small and large buys, sells, volatile
 - Failure injection for pool creation and liquidity transfer.
 - Independent security review before any real-value launch.
 
+
+
+## 11. Token creation supply model
+
+**Selected direction:** Offer both recommended supply presets and creator-entered custom supply, subject to published protocol limits.
+
+### 11.1 Creator experience
+
+At launch creation, the interface should offer:
+- Recommended supply presets (the exact preset values remain to be selected).
+- A custom total-supply field.
+- A clear display of the smallest token unit and decimal precision.
+- A supply-allocation preview showing curve inventory, creator allocation, community allocation, liquidity allocation and any vesting allocations.
+- A confirmation screen that explains whether supply is fixed or whether any minting authority remains.
+
+### 11.2 Protocol rules
+
+- The protocol must enforce a configurable maximum and minimum supply. These values are not yet decided and must be chosen after testing and economic review.
+- Use safe integer arithmetic and explicit decimal handling; never use floating-point arithmetic for on-chain token amounts.
+- Default token precision should be consistent across the launchpad unless a different precision is explicitly supported and clearly displayed. The native CODEX asset's selected 18 decimals do not automatically force every launched token to use 18 decimals.
+- The default launch model should mint the declared total supply at creation and disable further minting. If a future token template permits ongoing minting, its authority, cap, schedule and controller must be disclosed before launch and visible on the token page.
+- Token supply and allocation must reconcile exactly: curve inventory + creator allocation + community allocation + vesting + liquidity allocation + any other declared allocation must equal total supply.
+- Tokens reserved for the bonding curve must not be confused with tokens already sold or held by buyers.
+- Creator allocations and vesting schedules must be public and enforced on-chain where applicable.
+- Supply presets are convenience choices, not endorsements or guarantees of token value.
+
+### 11.3 User interface requirements
+
+The creation form should show:
+1. Token name and symbol.
+2. Description, logo and project links.
+3. Total supply preset or custom amount.
+4. Decimal precision.
+5. Allocation breakdown and recipient addresses.
+6. Whether additional minting is possible.
+7. Bonding-curve configuration and fees.
+8. Graduation conditions and liquidity policy.
+9. A human-readable summary of all irreversible settings before the creator signs.
+
+The UI must explain that a large total supply does not by itself make a token cheap, valuable, safe or likely to succeed.
+
+### 11.4 Open decisions before implementation
+
+- Minimum and maximum custom supply.
+- Exact preset supply choices.
+- Default token decimals and whether creators may choose alternatives.
+- Standard allocation templates and permitted creator allocation ranges.
+- Whether any explicitly disclosed mintable token template will be supported.
+- Creator vesting options and enforcement.
+- Token metadata storage and update policy.
+
+### 11.5 Tests
+
+- Supply and allocation conservation at creation.
+- Boundary tests for minimum, maximum and invalid custom supplies.
+- Decimal conversion, rounding and overflow tests.
+- Proof that fixed-supply tokens cannot be minted beyond their declared supply.
+- Vesting release and unauthorized-transfer tests where vesting is used.
+- Tests that the UI summary exactly matches the on-chain configuration.

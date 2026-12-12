@@ -761,3 +761,10 @@ Requirements:
 The protocol will define a fixed number of blocks between halving events. When the chain reaches each scheduled halving height, the protocol-defined block reward is reduced by 50%.
 
 The exact starting block reward and number of blocks per halving period remain open. The final specification must also define rounding, minimum reward, maximum supply enforcement and the behavior when the reward reaches zero. Block production time may vary, so calendar estimates are informational only; block height is authoritative.
+
+
+## 21. Halving interval target
+
+**Decision approved:** CODEX will target one issuance halving approximately every four years.
+
+The halving is still triggered by block height, not by the calendar. The protocol must calculate the block interval from the target block production time and the four-year target, then define the exact integer block count in the genesis/protocol parameters. The target block time and exact halving block count remain to be finalized alongside consensus configuration. Calendar dates are estimates only; the scheduled block height is authoritative.

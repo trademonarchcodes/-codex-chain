@@ -752,3 +752,12 @@ Requirements:
 - If rewards become too small to represent at 18 decimal places, the protocol must define deterministic rounding and the final issuance behavior.
 - Transaction fees are accounted for separately and are not automatically halved.
 - Economic simulations must test validator incentives and network security as issuance declines, including the possibility that transaction fees may not be sufficient to support validators.
+
+
+## 20. Halving trigger: block-based schedule
+
+**Decision approved:** CODEX issuance halvings will be triggered by block height, not by calendar dates.
+
+The protocol will define a fixed number of blocks between halving events. When the chain reaches each scheduled halving height, the protocol-defined block reward is reduced by 50%.
+
+The exact starting block reward and number of blocks per halving period remain open. The final specification must also define rounding, minimum reward, maximum supply enforcement and the behavior when the reward reaches zero. Block production time may vary, so calendar estimates are informational only; block height is authoritative.

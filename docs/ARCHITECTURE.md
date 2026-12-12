@@ -495,3 +495,128 @@ The explorer must be responsive on phones, tablets and desktop browsers. Tables 
 - Sanitize hostile token metadata and links.
 - Verify no account is required for public read-only browsing.
 - Responsive and accessibility tests across supported devices.
+
+
+## 15. Validator and consensus architecture
+
+**Goal:** Open, independently operated validation under transparent protocol rules. Anyone may run a non-validating full node. Any operator may seek active validator status by meeting published technical, security and economic requirements. The initial 5–10 founding operators are a testnet cohort, not a permanent or privileged mainnet committee.
+
+### 15.1 Node roles
+
+- **Full node:** Stores and verifies chain data and serves read requests. It does not necessarily have voting power in consensus.
+- **Validator:** Runs a consensus node, signs consensus messages with its own validator key and participates in block agreement while in the active set.
+- **Delegator:** Assigns stake to a validator under protocol rules without handing over their wallet recovery phrase or validator signing key.
+- **Infrastructure / RPC operator:** Provides public or private access endpoints and indexing services; this role does not automatically grant consensus voting power.
+
+A smartphone may access the dashboard, approve ordinary wallet transactions and receive alerts. It is not the expected host for a production consensus node. CODEX onboarding must not require Termux or node software on a phone.
+
+### 15.2 Consensus behaviour
+
+The candidate consensus direction remains CometBFT-style Byzantine fault-tolerant proof-of-stake, subject to stack validation. In such a design:
+- Validators propose and vote on blocks according to deterministic protocol rules.
+- A block is committed when the consensus protocol's required voting-power threshold is met.
+- Voting power is derived from the chain's staking rules, not a private admin list.
+- Validator signing keys must be independently controlled and protected.
+- The protocol must define how the network behaves when too many validators are offline or the voting threshold cannot be reached.
+- Safety and liveness assumptions, including the consequences of concentrated voting power, must be documented.
+
+Exact consensus parameters, block timing, active-set size, voting-power caps and minimum stake are intentionally not fixed in this draft.
+
+### 15.3 Validator admission and active set
+
+- Anyone can download, run and verify a full node using documented releases.
+- Validator candidates register on-chain and satisfy published protocol requirements.
+- If the active validator set is capped, selection and rotation must be deterministic and publicly inspectable, for example by eligible bonded voting power subject to any adopted concentration limits.
+- Admission must not depend on undisclosed founder approval.
+- Any identity, commission, self-delegation, minimum stake or hardware requirements must be published before mainnet.
+- The protocol should make validator status, voting power, commission and performance metrics publicly inspectable.
+
+### 15.4 Staking and delegation
+
+The staking model must define:
+- How CODEX is bonded and unbonded.
+- Unbonding delay and whether bonded funds are unavailable during that period.
+- Validator self-bond requirements, if any.
+- Delegation and redelegation rules.
+- Validator commission limits and change rules.
+- Reward calculation, distribution frequency and compounding behaviour.
+- What happens to delegations when a validator leaves the active set or becomes jailed.
+- User-facing warnings that staking and delegation carry protocol, slashing, liquidity and validator-performance risks.
+
+Delegation does not transfer custody of a delegator's wallet keys to the validator. The validator cannot spend delegated funds as if they were its own.
+
+### 15.5 Downtime, double-signing and slashing
+
+The protocol must distinguish recoverable downtime from provable consensus faults:
+- Downtime penalties, if any, should be proportional and based on a published measurement window and threshold.
+- Double-signing or conflicting consensus signatures require clear evidence rules and a defined penalty process.
+- Jailing, unjailing and appeal or governance review procedures must be documented.
+- Slashing must never be triggered by an opaque administrator decision.
+- Signing-key rotation and secure backup procedures must prevent accidental double-signing.
+- Testnet penalties must be clearly labelled as testnet-only and have no promised monetary value.
+
+Exact penalty rates, evidence windows, downtime thresholds and unjail conditions remain open pending implementation and security review.
+
+### 15.6 Rewards and network treasury
+
+No reward percentages are fixed by this specification. Before mainnet, the protocol must publish:
+- Which fees are collected and which transactions pay them.
+- Whether fees are distributed to validators, delegators, treasury or burned.
+- Whether block issuance exists, its schedule and maximum supply implications.
+- Validator reward weighting and commission calculation.
+- Treasury custody, spending authority, reporting and governance.
+- How rewards behave when blocks are not produced or validators are ineligible.
+
+Rewards are not guaranteed income. At low network usage, fee revenue may be low or zero. Any issuance is an economic dilution decision and must be disclosed and modelled.
+
+### 15.7 Decentralization and operational resilience
+
+- Encourage independent operators across different providers, regions and network paths.
+- Monitor voting-power concentration and publish concentration metrics.
+- Avoid a single cloud provider, RPC provider, key custodian or project-controlled signing service becoming a critical point of failure.
+- Operators control their own validator keys; the project must not collect private signing keys.
+- Provide documented upgrade, snapshot, backup, restore and incident procedures.
+- Mobile dashboards provide visibility and safe management workflows, not remote custody of validator keys.
+- Public RPC and explorer services should be replaceable and should not be required for consensus correctness.
+
+### 15.8 Governance and upgrades
+
+The design must specify how protocol upgrades are proposed, reviewed, scheduled and activated. Emergency procedures must be narrow, transparent and auditable. Governance power, proposal deposits, voting periods, quorum, thresholds, veto rules and treasury authority remain open decisions. A founder-only upgrade key or hidden override is not an acceptable permanent governance model.
+
+### 15.9 Founding testnet operator programme
+
+The first 5–10 interested people form an initial testnet cohort:
+1. Register operator contact and technical capability.
+2. Complete key-safety and node-operation training.
+3. Run nodes on suitable computers or donated/volunteer servers.
+4. Use the mobile dashboard for status, alerts and governance visibility.
+5. Practise upgrades, downtime recovery, backup restoration and key rotation.
+6. Report bugs and performance results.
+7. Publish transparent testnet participation records.
+
+Testnet participation does not guarantee mainnet validator admission, token allocations, airdrops or monetary rewards.
+
+### 15.10 Open decisions before implementation
+
+- Final consensus engine and supported release.
+- Staking module and active validator-set selection.
+- Minimum stake, self-bond and any voting-power concentration limits.
+- Block timing, evidence parameters and finality presentation.
+- Unbonding duration and redelegation rules.
+- Downtime and double-signing penalties.
+- Issuance, transaction-fee split and treasury policy.
+- Governance and upgrade authority.
+- Minimum hardware, network and operational requirements.
+
+### 15.11 Acceptance tests
+
+- Reproducible multi-validator local network.
+- Block production and commit under normal operation.
+- Correct behaviour when validators disconnect and reconnect.
+- Consensus safety tests under partitions and adversarial voting scenarios.
+- Staking, delegation, unbonding and reward accounting invariants.
+- Downtime, double-signing evidence, jailing and unjailing tests.
+- Validator key backup, rotation and recovery procedures.
+- Active-set changes and voting-power concentration monitoring.
+- Upgrade coordination and rollback/recovery procedures.
+- Public dashboard data reconciles with canonical chain state.

@@ -768,3 +768,14 @@ The exact starting block reward and number of blocks per halving period remain o
 **Decision approved:** CODEX will target one issuance halving approximately every four years.
 
 The halving is still triggered by block height, not by the calendar. The protocol must calculate the block interval from the target block production time and the four-year target, then define the exact integer block count in the genesis/protocol parameters. The target block time and exact halving block count remain to be finalized alongside consensus configuration. Calendar dates are estimates only; the scheduled block height is authoritative.
+
+
+## 22. Initial block reward
+
+**Decision approved:** The initial protocol-defined block reward is 10 CODEX per block.
+
+This is the total newly issued block reward for a block, not 10 CODEX paid separately to every validator. The protocol's validator/delegator distribution rules, commission treatment and any community or treasury share remain to be designed.
+
+At each scheduled halving, the block reward is reduced by 50%. With 18 decimal places, the protocol can represent fractional rewards such as 5, 2.5, 1.25 and 0.625 CODEX. Exact rounding rules for later halvings must be deterministic.
+
+The initial reward is approved as a parameter, but the full issuance schedule must still be simulated against the lifetime supply cap and the target four-year halving interval before genesis parameters are finalized.

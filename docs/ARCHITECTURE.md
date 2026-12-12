@@ -620,3 +620,67 @@ Testnet participation does not guarantee mainnet validator admission, token allo
 - Active-set changes and voting-power concentration monitoring.
 - Upgrade coordination and rollback/recovery procedures.
 - Public dashboard data reconciles with canonical chain state.
+
+
+## 16. Backend-first delivery and portable data architecture
+
+**Binding project requirement:** Build and validate the blockchain, backend services and data layer before developing native mobile or desktop applications. Applications are a later delivery phase and must consume stable, documented backend APIs. Do not make the core system dependent on a particular app.
+
+**Portability requirement:** CODEX must be able to migrate its off-chain databases and supporting services between hosting providers or to self-managed infrastructure without redesigning the application.
+
+### 16.1 Separate canonical blockchain state from off-chain data
+
+- Consensus-critical balances, token ownership, staking, governance and launchpad state must live in the blockchain's canonical state and be validated by the chain.
+- PostgreSQL is for off-chain application data, search/indexing, analytics, user preferences, operational records and other data that does not define consensus truth.
+- The indexer is a derived read model. It must be possible to rebuild it from chain history or a documented snapshot plus subsequent events.
+- Never treat an editable database row as authority to change a user's on-chain balance or transaction outcome.
+
+### 16.2 Portable database baseline
+
+Use PostgreSQL as the initial relational database candidate, subject to stack validation. Keep the schema and queries portable:
+- Prefer standard PostgreSQL features and documented SQL.
+- Keep schema changes in version-controlled, ordered migration files.
+- Avoid making core business logic depend on proprietary managed-database functions or vendor-only extensions.
+- Keep database credentials and connection settings in environment configuration, never committed to source control.
+- Document supported PostgreSQL versions and extension dependencies.
+- Provide repeatable export, restore and migration procedures.
+
+### 16.3 Service boundaries and APIs
+
+- Blockchain node, indexer, API/backend, launchpad website and later mobile/desktop apps must have clear service boundaries.
+- Publish versioned API contracts and stable identifiers.
+- Applications must not connect directly to internal database tables.
+- Keep business rules in backend services or on-chain modules/contracts as appropriate, not duplicated across each client application.
+- Build authentication and authorization so they can be reused by future clients without tying identity to one app.
+
+### 16.4 Migration, backup and recovery
+
+- Maintain automated database backups and regularly test restoration.
+- Support logical exports in standard formats and documented full backups.
+- Test migration to a clean PostgreSQL instance and to a different hosting provider.
+- Define retention, encryption, access control and recovery objectives before production.
+- Store large files and user-uploaded media using an object-storage interface with an exportable, S3-compatible option where practical; keep references and metadata in PostgreSQL.
+- Keep infrastructure configuration, deployment instructions and secrets-management procedures documented separately from application data.
+- Never claim a backup is valid until restoration has been tested.
+
+### 16.5 Later application delivery
+
+The initial delivery order is:
+1. Chain and reproducible local network.
+2. Core protocol modules and contracts.
+3. Backend APIs, PostgreSQL schema, indexer and data migration tooling.
+4. Operational monitoring, backup and restore tests.
+5. Web applications and public explorer.
+6. Mobile and desktop apps later, reusing the same APIs and backend.
+
+The later apps must not require a database redesign or a separate copy of core business logic.
+
+### 16.6 Portability acceptance tests
+
+- Export all off-chain application data to documented formats.
+- Restore a backup into a clean PostgreSQL instance.
+- Apply all migrations from an empty database.
+- Move the backend to a second provider or self-managed test environment using configuration changes and documented procedures.
+- Rebuild indexer read models from canonical chain data.
+- Verify applications continue working through the documented API after migration.
+- Confirm no provider-specific service is an undocumented single point of failure.

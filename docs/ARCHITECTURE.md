@@ -424,3 +424,74 @@ The wallet and launchpad must work in modern mobile browsers. A progressive web 
 - Token creation and bonding-curve buy/sell through both wallet paths.
 - Phishing, malicious metadata, address substitution and replay-protection tests.
 - Accessibility and responsive behaviour on common mobile screen sizes.
+
+
+## 14. Public block explorer
+
+**Selected direction:** The CODEX block explorer is public and read-only for visitors. No account or wallet connection is required to inspect public chain data. Connecting a wallet is only needed when a user chooses an action that requires signing.
+
+### 14.1 Public explorer sections
+
+- **Network overview:** chain identity, current height, latest block time, validator participation, transaction throughput and other metrics with clear definitions.
+- **Blocks:** block height, hash, timestamp, proposer, transaction count and links to transactions.
+- **Transactions:** transaction hash, status, block, sender/recipient where applicable, fee, execution result and decoded action when reliable.
+- **Addresses:** public address, native CODEX balance, token balances, transaction history and relevant staking activity.
+- **Tokens:** token name, symbol, verified metadata status, total supply, decimals, holder count and disclosed minting permissions.
+- **Launchpad:** launch type, creator address, supply/allocation, curve state, trades, fees, graduation progress and recorded pool details.
+- **Validators:** validator identity, voting power, commission, status, uptime/participation metrics and public staking information.
+- **Network statistics:** historical charts and aggregates with methodology and time range clearly stated.
+
+### 14.2 Data integrity and indexing
+
+- The explorer reads canonical data from the CODEX chain and a separately operated indexer.
+- The indexer is a derived read model, not the authority for balances or transaction validity.
+- Important details should link to the underlying block, transaction or state query.
+- The explorer must distinguish confirmed/finalized data from pending or indexer-delayed data.
+- Show the last indexed block and a clear degraded/stale-data warning if the indexer falls behind.
+- Reconcile indexed balances and events against canonical chain state; provide re-indexing and recovery procedures.
+- Never fabricate missing fields or display estimated values as confirmed chain facts.
+
+### 14.3 Privacy and safe display
+
+- Public blockchain data is public; do not promise transaction anonymity.
+- Do not expose off-chain personal information, private keys, recovery phrases or private account data.
+- Treat token names, logos, descriptions and external links as untrusted user-supplied content.
+- Sanitize metadata and external links to prevent script injection, phishing and malicious redirects.
+- Clearly label unverified tokens and projects. Explorer inclusion is not endorsement, audit or safety certification.
+- Avoid exposing unnecessary IP addresses or operational details of node operators.
+
+### 14.4 Search and navigation
+
+The explorer should support lookup by:
+- Block height or block hash.
+- Transaction hash.
+- Wallet address.
+- Token address or token identifier.
+- Validator identity.
+
+Search must validate input formats, rate-limit abusive traffic and return clear not-found or unsupported-network responses.
+
+### 14.5 Mobile and accessibility
+
+The explorer must be responsive on phones, tablets and desktop browsers. Tables should remain readable on small screens, with concise summaries and expandable technical details. Key values should be copyable, and pages should provide accessible labels and status text.
+
+### 14.6 Open decisions before implementation
+
+- Indexer technology and data store.
+- Public RPC provider topology and rate limits.
+- Finality terminology and confirmation display.
+- Historical data retention and archival strategy.
+- Metrics definitions and chart intervals.
+- Token metadata verification process.
+- Explorer deployment, caching and abuse protection.
+
+### 14.7 Acceptance tests
+
+- Search and resolve valid blocks, transactions, addresses, tokens and validators.
+- Correct not-found and malformed-input behaviour.
+- Cross-check balances and transaction data against canonical chain queries.
+- Detect and display indexer lag, outages and re-indexing.
+- Correct pending, failed and finalized status display.
+- Sanitize hostile token metadata and links.
+- Verify no account is required for public read-only browsing.
+- Responsive and accessibility tests across supported devices.

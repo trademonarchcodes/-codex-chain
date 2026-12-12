@@ -736,3 +736,19 @@ Requirements:
 - Unvested balances must not be presented as circulating supply.
 - The initial allocation categories must sum exactly to 1,000,000,000 CODEX.
 - The team allocation must be evaluated alongside validator security, community, ecosystem, treasury and liquidity needs; no percentage is approved yet.
+
+
+## 19. Scheduled issuance halving
+
+**Decision approved:** CODEX will use a Bitcoin-style halving mechanism for its protocol-defined block/validator reward issuance.
+
+The halving reduces the amount of newly issued CODEX allocated as protocol rewards at predetermined intervals. It does **not** halve existing balances, token supply, transaction fees, or the maximum lifetime supply.
+
+Requirements:
+- Halving rules must be deterministic, public and enforced by consensus; no administrator may change them unilaterally.
+- The schedule must be defined by a protocol milestone (for example, a fixed number of blocks or another precisely specified chain measure), not an informal calendar announcement.
+- The initial reward, halving interval, number of halvings and final reward/issuance behavior remain undecided.
+- Issuance must stop at the hard maximum lifetime supply. The halving schedule must never permit the cap to be exceeded.
+- If rewards become too small to represent at 18 decimal places, the protocol must define deterministic rounding and the final issuance behavior.
+- Transaction fees are accounted for separately and are not automatically halved.
+- Economic simulations must test validator incentives and network security as issuance declines, including the possibility that transaction fees may not be sufficient to support validators.

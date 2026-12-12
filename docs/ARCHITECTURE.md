@@ -684,3 +684,40 @@ The later apps must not require a database redesign or a separate copy of core b
 - Rebuild indexer read models from canonical chain data.
 - Verify applications continue working through the documented API after migration.
 - Confirm no provider-specific service is an undocumented single point of failure.
+
+
+## 17. Native CODEX monetary model — controlled issuance
+
+**Decision approved:** CODEX will launch with an initial supply of 1,000,000,000 CODEX and use controlled additional issuance subject to a hard maximum lifetime supply. The maximum cap, allocation percentages and issuance schedule are deliberately still open and must be modelled before implementation.
+
+### 17.1 Supply principles
+- Initial supply: 1,000,000,000 CODEX.
+- Decimal precision: 18.
+- Additional issuance may occur only through transparent, deterministic protocol rules.
+- Total supply must never exceed a hard maximum lifetime cap once that cap is approved and encoded.
+- No founder, administrator, validator or treasury operator may have unrestricted mint authority.
+- Governance-controlled monetary parameters must have explicit bounds, public proposals, timelocks and on-chain records; governance must not bypass the hard cap.
+- Supply accounting must distinguish initial allocation, newly issued amounts, burned amounts and circulating supply.
+
+### 17.2 Potential issuance purposes
+Subject to economic modelling, new issuance may support validator and delegator security rewards and, if approved, defined community or ecosystem incentives. Issuance is not guaranteed income; rewards must follow a published schedule and sustainability requirements.
+
+### 17.3 Fees and treasury separation
+- Transaction fees and newly issued rewards are separate sources and must be reported separately.
+- Fee allocation to validators, treasury, burn or community must be specified before launch.
+- Treasury funds must be transparently accounted for and subject to published spending and governance controls.
+- The same CODEX units must never be counted simultaneously as curve reserves, liquidity, treasury funds or rewards.
+- The protocol must expose verifiable total-supply and issuance accounting.
+
+### 17.4 Open economic decisions
+Do not hard-code or advertise final values until research, scenario modelling and review are complete: maximum lifetime supply; initial allocation categories and percentages; vesting and unlock schedules; validator/delegator reward formula and issuance rate; fee split and burn policy; issuance changes over time; governance authority and parameter bounds.
+
+### 17.5 Required economic and security tests
+- Initial allocations sum exactly to the initial supply.
+- Issuance cannot exceed the maximum lifetime cap.
+- Unauthorized accounts cannot mint or alter supply.
+- Reward and fee accounting reconcile exactly.
+- Burns, vesting, unlocks and transfers preserve supply invariants.
+- Boundary, rounding and overflow tests cover monetary calculations.
+- Economic simulations test low, medium and high network activity, validator participation, fee revenue and adverse market conditions.
+- Independent review is required before mainnet monetary parameters are finalized.

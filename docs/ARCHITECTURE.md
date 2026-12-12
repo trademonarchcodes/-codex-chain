@@ -779,3 +779,83 @@ This is the total newly issued block reward for a block, not 10 CODEX paid separ
 At each scheduled halving, the block reward is reduced by 50%. With 18 decimal places, the protocol can represent fractional rewards such as 5, 2.5, 1.25 and 0.625 CODEX. Exact rounding rules for later halvings must be deterministic.
 
 The initial reward is approved as a parameter, but the full issuance schedule must still be simulated against the lifetime supply cap and the target four-year halving interval before genesis parameters are finalized.
+
+
+## 23. Validator and delegator block-reward distribution — proposed baseline
+
+**Proposed baseline for economic simulation; not yet a genesis parameter:** Allocate 100% of each block's newly issued reward to the staking reward pool. Distribute it proportionally according to eligible bonded voting stake over the applicable reward period. A validator's commission is taken from the delegator-attributable portion according to the commission rate that the validator publicly registered on-chain.
+
+Rules:
+- The 10 CODEX initial reward is the total pool for the block, not a payment to each validator.
+- The protocol must prevent the same stake from earning twice for the same block.
+- Inactive, jailed or otherwise ineligible validators do not earn rewards for periods in which protocol rules make them ineligible.
+- Validator self-bond and delegator rewards must be separately visible.
+- Commission changes must follow published limits, notice periods and on-chain records.
+- Rewards accrue only when the chain commits blocks under consensus rules; no guaranteed daily or annual return is promised.
+- Exact reward accounting, rounding, commission bounds and treatment of missed blocks must be implemented and tested before mainnet.
+
+## 24. Maximum lifetime supply and issuance simulation
+
+**Working cap proposal:** 2,000,000,000 CODEX maximum lifetime supply, including the 1,000,000,000 genesis supply and all future issuance. The cap is a hard protocol ceiling, not a target that must be fully issued. No governance action or privileged key may exceed it.
+
+Illustrative model only:
+- Initial reward: 10 CODEX per block.
+- Halving target: every four years, triggered by block height.
+- Assumed average block interval for calculation: 5 seconds.
+- Approximate blocks per four-year period: 25,228,800.
+- Approximate total geometric issuance if the 10-CODEX reward is paid for each block and halves every period indefinitely: 504,576,000 CODEX.
+- Approximate total supply after that theoretical issuance: 1,504,576,000 CODEX, below the proposed 2-billion cap.
+
+This is a mathematical illustration, not a forecast or final guarantee. Actual issuance depends on the chosen consensus block interval, skipped/committed blocks, reward eligibility, integer rounding and the precise reward schedule. The protocol must stop issuance at the cap even if the scheduled reward would otherwise continue. Before genesis, run a reference implementation that calculates every epoch and proves the cap cannot be exceeded.
+
+The four-year schedule must be converted into an exact integer block interval only after the target block time is selected and measured on testnet. The 5-second assumption above is not yet an approved consensus setting.
+
+## 25. Transaction fees and treasury — proposed policy for simulation
+
+Keep transaction fees separate from newly issued block rewards. The initial simulation should compare at least these fee policies rather than silently hard-code one:
+- fees distributed to eligible validators and delegators;
+- a defined treasury share for independently governed ecosystem/security costs;
+- an optional burn component only if its long-term security and sustainability effects are modelled.
+
+No fee percentage, burn rate or treasury spending authority is approved by this section. The recommended starting comparison is 80% to staking rewards and 20% to a governed treasury, against alternatives including 100% to staking rewards. All fee flows must be visible on-chain and reconcile exactly. Treasury spending must require public proposals, transparent voting and auditable execution; no founder-only withdrawal key.
+
+## 26. Monetary safety invariants
+
+The implementation must enforce:
+1. Genesis allocations sum exactly to 1,000,000,000 CODEX.
+2. Total supply at any height is never greater than 2,000,000,000 CODEX if the proposed cap is approved.
+3. Issuance at each halving height follows the exact deterministic schedule.
+4. A block reward is minted at most once for a committed block.
+5. Rewards are distributed only to eligible participants and cannot be claimed twice.
+6. Fees, issuance, burns, vesting releases and transfers are distinct ledger events.
+7. All monetary calculations use integer base units at 18 decimal precision; no floating-point arithmetic is permitted.
+8. Rounding dust is handled by a deterministic rule and cannot accumulate into an unaccounted mint.
+9. No administrator or emergency function can bypass the supply cap or seize user balances.
+10. Independent tests reproduce total issuance from genesis through arbitrary block heights.
+
+## 27. Economic review checklist before genesis
+
+Before mainnet parameters are locked:
+- Simulate low, expected and high block production and participation.
+- Model validator operating costs and the effects of falling issuance.
+- Model fee revenue at low, medium and high transaction activity; do not assume fees will cover costs at launch.
+- Test concentration risks caused by stake delegation and validator commission.
+- Publish the complete genesis allocation, team vesting and treasury controls.
+- Publish the full reward-by-height schedule and a supply calculator.
+- Obtain independent tokenomics and security review and publish the findings.
+- Run a public testnet long enough to measure real block timing, node performance, missed blocks and operational burden.
+
+## 28. Remaining decisions and implementation gates
+
+The following are not complete merely because this architecture document exists:
+- Genesis allocation percentages and recipient addresses, including the founder/team vesting amount and schedule.
+- Exact consensus framework, supported release, target block time and validator-set parameters.
+- Final halving block interval, reward rounding and cap enforcement implementation.
+- Fee schedule and fee distribution policy.
+- Governance voting, quorum, proposal deposit, timelock and upgrade process.
+- Bonding-curve equation, reserve parameters, fees, graduation threshold and liquidity custody/lock rules.
+- Token creation supply presets, limits, decimals and metadata policy.
+- RPC, indexer, explorer, wallet and backend implementation details.
+- Threat model, audits, deployment, monitoring, recovery and mainnet readiness.
+
+These items must be resolved through explicit specification, simulations and tests. The architecture is a blueprint; it is not a deployed blockchain, audited protocol or functioning launchpad. No database needs to be provisioned at this architecture stage. The project should be notified when backend implementation reaches the point where persistent off-chain data is actually required, and the chosen database must remain exportable and migration-friendly.

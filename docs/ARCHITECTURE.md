@@ -248,3 +248,106 @@ The UI must explain that a large total supply does not by itself make a token ch
 - Proof that fixed-supply tokens cannot be minted beyond their declared supply.
 - Vesting release and unauthorized-transfer tests where vesting is used.
 - Tests that the UI summary exactly matches the on-chain configuration.
+
+
+## 12. Complete token lifecycle and launchpad operating rules
+
+This section defines the intended lifecycle from token creation through post-graduation trading. It is a product and protocol specification, not deployed functionality.
+
+### 12.1 Launch types
+
+The launchpad should support three launch configurations using the same underlying token and bonding-curve engine:
+
+- **Fair Launch:** No special creator or private-sale allocation by default. All curve inventory is offered under the published curve rules.
+- **Community Launch:** A declared portion is reserved for a disclosed community distribution. Eligibility, claim window, allocation method and unclaimed-token handling must be published before launch.
+- **Creator Launch:** A declared creator allocation is permitted. The amount, recipient and any vesting schedule must be visible before launch. Where vesting is promised, it must be enforced by on-chain logic rather than a website promise.
+
+Launch type is a configuration and disclosure choice, not a separate consensus system. Any allocation outside the curve must be deducted from total supply at creation and accounted for exactly once.
+
+### 12.2 State machine
+
+Each launch follows explicit on-chain states:
+
+1. **Draft:** Creator prepares metadata and launch settings. No public trading is possible.
+2. **Review-ready:** Required fields and configuration validations pass. This is a technical validation state, not an endorsement or guarantee of legitimacy.
+3. **Created:** Token and immutable launch configuration are deployed or registered on-chain.
+4. **Live:** Bonding-curve buys and sells are enabled under the published rules.
+5. **Graduation-pending:** Objective threshold reached; ordinary curve trading is stopped while preflight checks run.
+6. **Graduated:** Liquidity transition succeeded, pool details are recorded, and curve trading is permanently closed.
+7. **Paused:** A narrowly scoped safety condition prevents specified actions. The reason and affected actions must be visible.
+8. **Cancelled / Refunding:** Only available under predefined conditions before irreversible trading or liquidity transition. Refund rules and deadlines must be specified in advance.
+
+Transitions must be deterministic and validated on-chain. The frontend must never display a state that is not supported by chain data.
+
+### 12.3 Creation and launch transaction
+
+The creator reviews and signs a single configuration summary containing:
+- Token identity and metadata reference.
+- Total supply and decimals.
+- Fixed-supply or explicitly disclosed minting policy.
+- Allocation table and recipient addresses.
+- Launch type and any community distribution rules.
+- Bonding-curve version and parameters.
+- Fee schedule and fee recipients.
+- Graduation condition.
+- Liquidity pair, seeding amount and ownership/lock policy.
+- Any vesting schedule and privileged permissions.
+
+The protocol validates supply limits, allocation conservation, valid addresses, parameter bounds and required fee payment before creating the launch. Any metadata stored off-chain must use a content-addressed reference where practical; critical economic rules must remain on-chain and must not depend on mutable website content.
+
+### 12.4 Trading rules
+
+- Users submit buys and sells with minimum-output / maximum-input bounds and transaction expiry protection.
+- The contract or chain module calculates quotes and execution using the same versioned deterministic formula.
+- Fees and reserve changes are accounted for atomically with the trade.
+- Failed trades must revert without partially changing balances or accounting.
+- The UI displays estimated output, price impact, fees, slippage and current launch state before signature.
+- The token page distinguishes total supply, circulating supply, curve inventory, creator/community allocations, reserve balances and liquidity-pool balances.
+- Market capitalisation figures must disclose the price source and supply basis used; the interface must not present a misleading fully diluted or circulating figure as the other.
+
+### 12.5 Graduation and post-graduation
+
+When the configured objective threshold is reached, the launch enters Graduation-pending. The protocol checks all preconditions, executes the configured liquidity transition and records the resulting pool and amounts. If a check or external pool operation fails, the system follows the documented retry or recovery path without pretending that graduation succeeded.
+
+After graduation:
+- Curve buys and sells remain closed.
+- The launch page links to the recorded pool and shows the final transition amounts.
+- Pool liquidity ownership, lock or withdrawal rules remain visible.
+- Any further trading takes place through the supported pool/DEX integration.
+- The token's supply and minting permissions remain governed by its original token rules.
+- Graduation is not represented as a guarantee of price, demand or liquidity depth.
+
+### 12.6 Safety, abuse resistance and transparency
+
+Before mainnet, the design must include:
+- Rate limits or spam controls for token creation that do not create arbitrary hidden approval powers.
+- Clear metadata and impersonation reporting processes.
+- Public disclosure of creator-controlled permissions and allocations.
+- Protection against reentrancy, arithmetic errors, unsafe external calls and transaction-ordering manipulation.
+- A defined emergency pause scope, authority, monitoring and unpause process, if a pause mechanism is adopted.
+- Public event logs for creation, allocation, trading, fee collection, state transitions, graduation and any pause.
+- A clear distinction between protocol verification and endorsement of a project's claims.
+
+No automated review badge should imply that a token is safe, audited or guaranteed to be legitimate unless a specific verifiable review has actually occurred.
+
+### 12.7 Open decisions before implementation
+
+- Exact community distribution mechanism and eligibility rules.
+- Whether a launch can be cancelled after creation, and under which conditions.
+- Creation fee and anti-spam policy.
+- Metadata storage and update permissions.
+- Emergency pause governance and limits.
+- DEX/pool implementation and liquidity custody model.
+- Market-cap and circulating-supply definitions.
+- Reporting, moderation and abuse-response workflow.
+
+### 12.8 Acceptance tests
+
+- Every allowed and disallowed state transition.
+- Creation with valid and invalid supply/allocation configurations.
+- Fair, Community and Creator launch allocation accounting.
+- Buy/sell execution, slippage, fee and reserve invariants.
+- Pause, retry, cancellation and refund boundaries.
+- Graduation success and injected failure scenarios.
+- Post-graduation curve closure and correct pool recording.
+- UI state and displayed balances match canonical on-chain state.
